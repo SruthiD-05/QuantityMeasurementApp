@@ -3,45 +3,46 @@ public class Quantity {
     private double value;
     private Unit unit;
 
-    private static final double INCH_TO_FEET = 1.0 / 12.0;
-    private static final double YARD_TO_FEET = 3.0;
-    private static final double CM_TO_FEET = 0.393701 / 12.0;
-
     public Quantity(double value, Unit unit) {
-
-        if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
+        if (unit == null || !Double.isFinite(value)) {
+            throw new IllegalArgumentException("Invalid input");
         }
-
         this.value = value;
         this.unit = unit;
     }
 
-    private double toFeet() {
+    // Convert this quantity to another unit
+    public double convertTo(Unit targetUnit) {
 
-        switch (unit) {
-
-            case FEET:
-                return value;
-
-            case INCH:
-                return value * INCH_TO_FEET;
-
-            case YARD:
-                return value * YARD_TO_FEET;
-
-            case CM:
-                return value * CM_TO_FEET;
-
-            default:
-                throw new IllegalArgumentException("Unsupported unit");
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
         }
+
+        // Step 1: convert to base (feet)
+        double valueInFeet = unit.toFeet(value);
+
+        // Step 2: convert to target
+        return targetUnit.fromFeet(valueInFeet);
     }
 
-    public boolean equals(Quantity other) {
+    // Static conversion (as per UC5 description)
+    public static double convert(double value, Unit source, Unit target) {
 
+        if (!Double.isFinite(value) || source == null || target == null) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+
+        double feet = source.toFeet(value);
+        return target.fromFeet(feet);
+    }
+
+    // Equality (still works from UC4)
+    public boolean equals(Quantity other) {
         if (other == null) return false;
 
-        return Math.abs(this.toFeet() - other.toFeet()) < 0.0001;
+        double f1 = unit.toFeet(value);
+        double f2 = other.unit.toFeet(other.value);
+
+        return Math.abs(f1 - f2) < 0.0001;
     }
 }
