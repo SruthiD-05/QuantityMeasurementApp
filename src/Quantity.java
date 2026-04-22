@@ -13,37 +13,41 @@ public class Quantity {
 
     // Convert to another unit
     public double convertTo(Unit targetUnit) {
-        double feet = unit.toFeet(value);
-        return targetUnit.fromFeet(feet);
+        double base = unit.toBase(value);
+        return targetUnit.fromBase(base);
     }
 
-    // UC6 add (same unit of first operand)
-    public Quantity add(Quantity other) {
-        double f1 = unit.toFeet(this.value);
-        double f2 = other.unit.toFeet(other.value);
+    // Equality check
+    public boolean equals(Quantity other) {
+        double b1 = this.unit.toBase(this.value);
+        double b2 = other.unit.toBase(other.value);
 
-        double sumFeet = f1 + f2;
-        double result = unit.fromFeet(sumFeet);
+        return Math.abs(b1 - b2) < 0.0001;
+    }
+
+    // UC6 addition (same unit as first operand)
+    public Quantity add(Quantity other) {
+        double b1 = unit.toBase(this.value);
+        double b2 = other.unit.toBase(other.value);
+
+        double sum = b1 + b2;
+        double result = unit.fromBase(sum);
 
         return new Quantity(result, unit);
     }
 
-    // ✅ UC7: ADD WITH TARGET UNIT
+    // UC7 addition (explicit target unit)
     public static Quantity add(Quantity q1, Quantity q2, Unit targetUnit) {
 
         if (q1 == null || q2 == null || targetUnit == null) {
             throw new IllegalArgumentException("Invalid input");
         }
 
-        // Step 1: convert to base (feet)
-        double f1 = q1.unit.toFeet(q1.value);
-        double f2 = q2.unit.toFeet(q2.value);
+        double b1 = q1.unit.toBase(q1.value);
+        double b2 = q2.unit.toBase(q2.value);
 
-        // Step 2: add
-        double sumFeet = f1 + f2;
-
-        // Step 3: convert to target unit
-        double result = targetUnit.fromFeet(sumFeet);
+        double sum = b1 + b2;
+        double result = targetUnit.fromBase(sum);
 
         return new Quantity(result, targetUnit);
     }

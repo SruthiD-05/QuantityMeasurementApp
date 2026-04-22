@@ -5,17 +5,19 @@ public enum Unit {
     YARD(3.0),
     CM(0.393701 / 12.0);
 
-    private final double toFeetFactor;
+    private final double toBaseFactor; // base = FEET
 
-    Unit(double toFeetFactor) {
-        this.toFeetFactor = toFeetFactor;
+    Unit(double toBaseFactor) {
+        this.toBaseFactor = toBaseFactor;
     }
 
-    public double toFeet(double value) {
-        return value * toFeetFactor;
+    // Convert to base unit (feet)
+    public double toBase(double value) {
+        return value * toBaseFactor;
     }
 
-    public double fromFeet(double feetValue) {
-        return feetValue / toFeetFactor;
+    // Convert from base unit (feet)
+    public double fromBase(double baseValue) {
+        return baseValue / toBaseFactor;
     }
 }
